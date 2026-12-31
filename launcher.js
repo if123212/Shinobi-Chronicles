@@ -36,14 +36,14 @@ function request(method='GET',body){
 }
 window.__shinobiBridge={connect,request,get account(){return account},get mode(){return MODE},get connected(){return ready&&popup&&!popup.closed}};
 // Exact versioned overlay: original assets and the authenticated cloud bridge are untouched.
-async function patchV43(html,manifest){
+async function patchV431(html,manifest){
  if(manifest.version!=='3.9')throw Error('지원되는 게임 리소스 버전이 아닙니다.');
- const patch=await fetch('v43-patch.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('v4.3 패치 파일을 불러오지 못했습니다.');return r.json()});
+ const patch=await fetch('v431-patch.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('v4.3.1 패치 파일을 불러오지 못했습니다.');return r.json()});
  const info=patch.modes?.[MODE];
  const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
- if(patch.version!=='4.3'||patch.base!==manifest.version||!info||await hash(html)!==info.sha256)throw Error('v4.3 패치와 기존 게임 리소스가 일치하지 않습니다. 새로고침 후 다시 시도하세요.');
- for(const [a,b,all] of patch.ops){if(all){html=html.replaceAll(a,()=>b);continue}const i=html.indexOf(a);if(i<0||html.indexOf(a,i+a.length)>=0)throw Error('v4.3 업데이트 검증에 실패했습니다.');html=html.slice(0,i)+b+html.slice(i+a.length)}
- if(await hash(html)!==info.resultSha256)throw Error('v4.3 업데이트 검증에 실패했습니다.');
+ if(patch.version!=='4.3.1'||patch.base!==manifest.version||!info||await hash(html)!==info.sha256)throw Error('v4.3.1 패치와 기존 게임 리소스가 일치하지 않습니다. 새로고침 후 다시 시도하세요.');
+ for(const [a,b,all] of patch.ops){if(all){html=html.replaceAll(a,()=>b);continue}const i=html.indexOf(a);if(i<0||html.indexOf(a,i+a.length)>=0)throw Error('v4.3.1 업데이트 검증에 실패했습니다.');html=html.slice(0,i)+b+html.slice(i+a.length)}
+ if(await hash(html)!==info.resultSha256)throw Error('v4.3.1 업데이트 검증에 실패했습니다.');
  return html
 }
 async function launch(){
@@ -56,7 +56,7 @@ async function launch(){
   const payload=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   let html=payload.main;
   if(MODE==='test'){const lines=html.match(/[^\n]*\n|[^\n]+$/g)||[];for(let i=payload.testPatch.length-1;i>=0;i--){const [start,count,insert]=payload.testPatch[i];lines.splice(start,count,...insert)}html=lines.join('')}
-  status('v4.3 전투 패치를 적용하는 중…');html=await patchV43(html,manifest);
+  status('v4.3.1 전투 패치를 적용하는 중…');html=await patchV431(html,manifest);
   const frame=el('game');frame.srcdoc=html;frame.style.display='block';el('launch').hidden=true;loaded=true;
  }catch(e){status(e.message||'연결에 실패했습니다. 다시 시도해 주세요.');el('connect').disabled=false}
 }
